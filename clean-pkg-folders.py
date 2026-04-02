@@ -1,7 +1,11 @@
 import os
 import shutil
+import time 
 import enlighten
 import argparse
+
+def clear_screen():
+    os.system('cls' if os.name == 'nt' else 'clear')
 
 def main():
     # Configura el parser de argumentos
@@ -16,16 +20,27 @@ def main():
         print(f"Error: El directorio '{root_dir}' no existe.")
         return
 
-    # Configurar el spinner 
+    # Configurar enlighten para mostrar el progreso
+
+    status_format = '{fill} {status} {fill} {stage}'
+
     manager = enlighten.get_manager()
-    pbar = manager.counter(total=None, desc="Cleaning folders", unit="dirs")
+    pbar = manager.counter(total=None, desc="Counting folders: ", unit="dirs")
+    status_bar = manager.status_bar(status_format= status_format, 
+                                    stage="Stage: Initialization",
+                                    status="Starting...", 
+                                    color='black_on_cyan', 
+                                    justify=enlighten.Justify.CENTER)
+    
+    time.sleep(1)
 
     folder_names = ['node_modules', 'dist', 'build']
     found_folders = []
 
     def clean_pkg_folders(root):
         for dirpath, dirnames, filenames in os.walk(root):
-            pbar.update(incr=0, desc=f"Checking: {dirpath}")
+            
+            status_bar.update( stage="Stage: Scanning", status=f"Scanning: {dirpath}")
 
             for dirname in list(dirnames):
                 if dirname in folder_names:
@@ -45,6 +60,13 @@ def main():
             print(f"- {folder}")
     else:
         print("No folders found to clean.")
+    
+
+    status_bar.update( stage="Stage: Complete", status="Cleanup complete!")
+    time.sleep(2)
+    status_bar.update(stage="", status="Press any key to exit...")
+    input("")
+    clear_screen()
 
 if __name__ == "__main__":
     main()
